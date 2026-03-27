@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#FF6B00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>CantierePro</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--orange:#FF6B00;--orange-dark:#CC5500;--black:#0A0A0A;--dark:#141414;--card:#1E1E1E;--border:#2A2A2A;--text:#F0F0F0;--muted:#888;--green:#22C55E;--red:#EF4444;--yellow:#F59E0B;--blue:#3B82F6}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--text);font-family:'DM Sans',sans-serif}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.header{background:var(--dark);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.header-logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--orange)}
+.user-badge{background:var(--border);border-radius:20px;padding:5px 12px 5px 6px;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.user-avatar{width:24px;height:24px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white}
+.roles-bar{display:flex;gap:4px;flex-wrap:wrap}
+.role-chip{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.rc-admin{background:rgba(255,107,0,.2);color:var(--orange)}
+.rc-capo{background:rgba(59,130,246,.2);color:var(--blue)}
+.rc-operaio{background:rgba(34,197,94,.2);color:var(--green)}
+.rc-autista{background:rgba(245,158,11,.2);color:var(--yellow)}
+.content{flex:1;overflow-y:auto;overflow-x:hidden}
+.bottom-nav{background:var(--dark);border-top:1px solid var(--border);display:flex;flex-shrink:0}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:none;border:none;color:var(--muted);font-size:10px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:color .2s}
+.nav-btn.active{color:var(--orange)}
+.nav-btn svg{width:22px;height:22px}
+.nav-btn.hidden{display:none}
+#login-screen{position:fixed;inset:0;background:var(--black);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;overflow-y:auto}
+#login-screen.hidden{display:none}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:4px;color:var(--orange);margin-bottom:4px}
+.login-sub{color:var(--muted);font-size:14px;margin-bottom:36px;text-align:center}
+.login-box{width:100%;max-width:340px}
+.input-group{margin-bottom:14px}
+.input-label{font-size:12px;color:var(--muted);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;display:block}
+.input-field{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s}
+.input-field:focus{border-color:var(--orange)}
+.input-field::placeholder{color:var(--muted)}
+select.input-field option{background:var(--dark)}
+.login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none}
+.hint-box{margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px}
+.hint-title{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.hint-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
+.hint-row:last-child{border:none}
+.hint-user{color:var(--text);font-weight:500;min-width:80px}
+.hint-pass{color:var(--muted);font-family:monospace;font-size:11px;flex:1;text-align:center}
+.hint-roles{display:flex;gap:3px}
+.screen{display:none;padding:16px;animation:fadeIn .2s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.greeting{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:1px;line-height:1;margin-bottom:4px}
+.greeting span{color:var(--orange)}
+.date-line{color:var(--muted);font-size:13px;margin-bottom:20px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+.stat-card.hi{background:var(--orange);border-color:var(--orange)}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:8px}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1}
+.stat-sub{font-size:11px;opacity:.6;margin-top:4px}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title span{font-family:'DM Sans',sans-serif;font-size:11px;background:var(--border);border-radius:10px;padding:2px 8px;letter-spacing:0;color:var(--muted)}
+.act-list{display:flex;flex-direction:column;gap:8px}
+.act-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.act-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.ai-g{background:rgba(34,197,94,.15)}.ai-o{background:rgba(255,107,0,.15)}.ai-b{background:rgba(59,130,246,.15)}
+.act-info{flex:1;min-width:0}
+.act-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.act-time{font-size:11px;color:var(--muted);flex-shrink:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:12px;border:none;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .15s;width:100%}
+.btn-p{background:var(--orange);color:white}.btn-p:active{background:var(--orange-dark);transform:scale(.98)}
+.btn-s{background:var(--card);border:1px solid var(--border);color:var(--text)}.btn-s:active{transform:scale(.98)}
+.btn-g{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:13px;padding:10px 16px}
+.scan-hero{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;text-align:center;margin-bottom:20px}
+.scan-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:1px;margin-bottom:6px}
+.scan-sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.scan-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-card{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:16px;text-align:center;cursor:pointer;transition:all .2s}
+.mode-card.sel{border-color:var(--orange);background:rgba(255,107,0,.08)}
+.mode-card-icon{font-size:28px;margin-bottom:8px}
+.mode-card-label{font-weight:600;font-size:13px}
+.mode-card-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.mezzo-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.plate{background:white;color:black;border-radius:6px;padding:4px 10px;font-weight:800;font-size:15px;letter-spacing:2px;flex-shrink:0;font-family:'Bebas Neue',sans-serif}
+.mezzo-info{flex:1;min-width:0}
+.mezzo-name{font-weight:600;font-size:14px}
+.mezzo-driver{font-size:12px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.bg{background:rgba(34,197,94,.15);color:var(--green)}
+.br{background:rgba(239,68,68,.15);color:var(--red)}
+.by{background:rgba(245,158,11,.15);color:var(--yellow)}
+.bo{background:rgba(255,107,0,.15);color:var(--orange)}
+.bdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.ct-bar{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:4px;scrollbar-width:none}
+.ct-bar::-webkit-scrollbar{display:none}
+.ct-pill{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;white-space:nowrap;font-size:13px;cursor:pointer;transition:all .15s;flex-shrink:0}
+.ct-pill.active{background:var(--orange);border-color:var(--orange);color:white;font-weight:600}
+.pr-row{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;color:var(--orange)}
+.pr-info{flex:1}.pr-name{font-weight:600;font-size:14px}.pr-detail{font-size:12px;color:var(--muted);margin-top:2px}
+.pr-times{text-align:right}.t-in{font-size:13px;font-weight:600;color:var(--green)}.t-out{font-size:12px;color:var(--muted)}
+.rep-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px}
+.rep-date{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px}
+.rep-stats{display:flex;gap:16px;margin-top:10px}
+.rep-sv{font-family:'Bebas Neue',sans-serif;font-size:24px}.rep-sl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.pbar{background:var(--border);border-radius:4px;height:4px;margin-top:10px;overflow:hidden}
+.pfill{height:100%;background:var(--orange);border-radius:4px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--dark);border-radius:24px 24px 0 0;padding:24px;width:100%;max-height:90vh;overflow-y:auto;transform:translateY(40px);transition:transform .25s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.mhandle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px}
+.mtitle{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:4px}
+.msub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.qr-wrap{background:white;border-radius:16px;padding:20px;display:flex;justify-content:center;margin-bottom:20px}
+.cam-modal{position:fixed;inset:0;background:#000;z-index:200;display:none;flex-direction:column}
+.cam-modal.open{display:flex}
+#cam-video{width:100%;height:100%;object-fit:cover}
+.cam-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cam-frame{width:240px;height:240px;border:3px solid var(--orange);border-radius:20px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);position:relative}
+.cc{position:absolute;width:30px;height:30px}
+.cc.tl{top:-2px;left:-2px;border-top:4px solid var(--orange);border-left:4px solid var(--orange);border-radius:8px 0 0 0}
+.cc.tr{top:-2px;right:-2px;border-top:4px solid var(--orange);border-right:4px solid var(--orange);border-radius:0 8px 0 0}
+.cc.bl{bottom:-2px;left:-2px;border-bottom:4px solid var(--orange);border-left:4px solid var(--orange);border-radius:0 0 0 8px}
+.cc.br{bottom:-2px;right:-2px;border-bottom:4px solid var(--orange);border-right:4px solid var(--orange);border-radius:0 0 8px 0}
+.sl{position:absolute;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--orange),transparent);animation:sla 2s linear infinite;top:0}
+@keyframes sla{0%{top:0}100%{top:100%}}
+.cam-hint{color:white;margin-top:24px;font-size:14px;opacity:.8}
+.cam-close{position:absolute;top:50px;right:20px;width:44px;height:44px;background:rgba(255,255,255,.15);border-radius:50%;border:none;color:white;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#cam-canvas{display:none}
+.toast{position:fixed;top:20px;left:16px;right:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;z-index:400;display:flex;align-items:center;gap:12px;transform:translateY(-100px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+.ti{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ti-ok{background:rgba(34,197,94,.2)}.ti-err{background:rgba(239,68,68,.2)}.ti-inf{background:rgba(255,107,0,.15)}
+.toast-title{font-weight:600;font-size:14px}.toast-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;padding:40px 20px}.empty-icon{font-size:48px;margin-bottom:12px}.empty-text{color:var(--muted);font-size:14px}
+.divider{height:1px;background:var(--border);margin:16px 0}
+.content::-webkit-scrollbar{width:4px}.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.ci-hero{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:16px}
+.ci-hero-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.ci-clock{font-size:36px;font-weight:300;text-align:center;margin-bottom:16px}
+.ci-status{text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px}
+.roles-check{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.role-toggle{padding:8px 14px;border-radius:10px;border:2px solid var(--border);background:var(--card);color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.role-toggle.on-operaio{border-color:var(--green);background:rgba(34,197,94,.1);color:var(--green)}
+.role-toggle.on-autista{border-color:var(--yellow);background:rgba(245,158,11,.1);color:var(--yellow)}
+.role-toggle.on-capo{border-color:var(--blue);background:rgba(59,130,246,.1);color:var(--blue)}
+.role-toggle.on-admin{border-color:var(--orange);background:rgba(255,107,0,.1);color:var(--orange)}
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-logo">&#9889; CantierePro</div>
+  <div class="login-sub">Gestione presenze e parco mezzi</div>
+  <div class="login-box">
+    <div class="input-group">
+      <label class="input-label">Username</label>
+      <input class="input-field" id="li-user" placeholder="es. mario.rossi" autocomplete="username"/>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <input class="input-field" id="li-pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password"/>
+    </div>
+    <div class="login-error" id="li-err">Username o password errati</div>
+    <button class="btn btn-p" onclick="doLogin()">Accedi &rarr;</button>
+    <div class="hint-box">
+      <div class="hint-title">Credenziali di prova</div>
+      <div class="hint-row"><span class="hint-user">admin</span><span class="hint-pass">admin123</span><div class="hint-roles"><span class="role-chip rc-admin">Admin</span></div></div>
+      <div class="hint-row"><span class="hint-user">capocantiere</span><span class="hint-pass">capo123</span><div class="hint-roles"><span class="role-chip rc-capo">Capo</span></div></div>
+      <div class="hint-row"><span class="hint-user">mario.rossi</span><span class="hint-pass">op123</span><div class="hint-roles"><span class="role-chip rc-operaio">Operaio</span></div></div>
+      <div class="hint-row"><span class="hint-user">giuseppe.ricci</span><span class="hint-pass">auto123</span><div class="hint-roles"><span class="role-chip rc-operaio">Operaio</span><span class="role-chip rc-autista">Autista</span></div></div>
+      <div class="hint-row"><span class="hint-user">luigi.ferrari</span><span class="hint-pass">op123</span><div class="hint-roles"><span class="role-chip rc-operaio">Operaio</span><span class="role-chip rc-autista">Autista</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none">
+  <div class="header">
+    <div class="header-logo">&#9889; CantierePro</div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="roles-bar" id="hdr-roles"></div>
+      <div class="user-badge" onclick="doLogout()">
+        <div class="user-avatar" id="hdr-av">A</div>
+        <span id="hdr-name">Admin</span>
+        <span style="color:var(--muted);font-size:11px">&#10005;</span>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="screen active" id="screen-dashboard">
+      <div class="greeting">Ciao, <span id="greet-name">Admin</span></div>
+      <div class="date-line" id="date-line"></div>
+      <div id="v-admin">
+        <div class="stats-grid">
+          <div class="stat-card hi"><div class="stat-label">Presenti oggi</div><div class="stat-value" id="s-presenti">0</div><div class="stat-sub">su <span id="s-tot">0</span> persone</div></div>
+          <div class="stat-card"><div class="stat-label">Mezzi in uso</div><div class="stat-value" id="s-mezzi">0</div><div class="stat-sub">parco mezzi</div></div>
+          <div class="stat-card"><div class="stat-label">Cantieri</div><div class="stat-value" id="s-cant">0</div><div class="stat-sub">attivi</div></div>
+          <div class="stat-card"><div class="stat-label">Ore totali</div><div class="stat-value" id="s-ore">0</div><div class="stat-sub">oggi</div></div>
+        </div>
+        <div class="section-title">Attivit&agrave; recenti <span id="act-count">0</span></div>
+        <div class="act-list" id="act-list"></div>
+      </div>
+      <div id="v-worker" style="display:none">
+        <div class="ci-hero" id="ci-presenza-box">
+          <div class="ci-hero-title">&#128119; Presenza Cantiere</div>
+          <div class="ci-clock" id="ci-clock">--:--</div>
+          <div class="ci-status" id="ci-pr-status">Non registrato oggi</div>
+          <div class="input-group" style="margin-bottom:12px">
+            <div class="input-label">Cantiere</div>
+            <select class="input-field" id="ci-ct-sel"></select>
+          </div>
+          <button class="btn btn-p" id="ci-pr-btn" onclick="workerCheckIn()">&#9654; Check-in entrata</button>
+        </div>
+        <div id="ci-mezzo-box" style="display:none">
+          <div class="section-title">&#128663; Mio Mezzo</div>
+          <div id="ci-mezzo-content"></div>
+        </div>
+        <div class="section-title" style="margin-top:8px">Le mie presenze oggi</div>
+        <div id="ci-pr-list"></div>
+      </div>
+    </div>
+    <div class="screen" id="screen-scan">
+      <div class="scan-hero">
+        <div class="scan-title">Scansiona QR</div>
+        <div class="scan-sub">Seleziona modalit&agrave; poi scansiona o inserisci manualmente</div>
+        <div class="scan-modes" id="scan-modes">
+          <div class="mode-card sel" id="mode-presenza" onclick="selMode('presenza')"><div class="mode-card-icon">&#128119;</div><div class="mode-card-label">Presenza</div><div class="mode-card-sub">Entrata/uscita cantiere</div></div>
+          <div class="mode-card" id="mode-mezzo" onclick="selMode('mezzo')"><div class="mode-card-icon">&#128663;</div><div class="mode-card-label">Mezzo</div><div class="mode-card-sub">Prendo/lascio auto</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn btn-p" onclick="openCam()">&#128247; Apri fotocamera</button>
+        <button class="btn btn-s" onclick="showManual()">&#9998; Inserimento manuale</button>
+      </div>
+    </div>
+    <div class="screen" id="screen-mezzi">
+      <div class="section-title">Parco Mezzi</div>
+      <div id="mezzi-list"></div>
+    </div>
+    <div class="screen" id="screen-presenze">
+      <div class="section-title">Presenze oggi</div>
+      <div class="ct-bar" id="ct-bar"></div>
+      <div id="presenze-list"></div>
+    </div>
+    <div class="screen" id="screen-admin">
+      <div class="section-title">Report &amp; Admin</div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <button class="btn btn-p" style="flex:1" onclick="exportCSV()">&#128202; Esporta CSV</button>
+        <button class="btn btn-s" style="flex:1" onclick="showQRGen()">&#9638; Genera QR</button>
+      </div>
+      <div class="section-title">Report giornalieri</div>
+      <div id="rep-list"></div>
+      <div class="divider"></div>
+      <div class="section-title">Utenti registrati</div>
+      <div id="users-list" style="margin-bottom:20px"></div>
+      <div style="margin-bottom:24px">
+        <div class="section-title" style="font-size:16px">&#10133; Nuovo Utente</div>
+        <div class="input-group"><div class="input-label">Username</div><input class="input-field" id="nu-user" placeholder="mario.rossi"/></div>
+        <div class="input-group"><div class="input-label">Nome completo</div><input class="input-field" id="nu-nome" placeholder="Mario Rossi"/></div>
+        <div class="input-group"><div class="input-label">Password</div><input class="input-field" id="nu-pass" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;"/></div>
+        <div class="input-group">
+          <div class="input-label">Ruoli</div>
+          <div class="roles-check">
+            <button class="role-toggle" id="rt-operaio" onclick="toggleRole('operaio')">&#128119; Operaio</button>
+            <button class="role-toggle" id="rt-autista" onclick="toggleRole('autista')">&#128663; Autista</button>
+            <button class="role-toggle" id="rt-capo" onclick="toggleRole('capo')">&#128296; Capo</button>
+            <button class="role-toggle" id="rt-admin" onclick="toggleRole('admin')">&#9881; Admin</button>
+          </div>
+        </div>
+        <button class="btn btn-p" onclick="addUser()">Aggiungi utente</button>
+      </div>
+      <div class="divider"></div>
+      <div style="margin-bottom:24px">
+        <div class="section-title" style="font-size:16px">&#128663; Nuovo Mezzo</div>
+        <div class="input-group"><div class="input-label">Targa</div><input class="input-field" id="nm-targa" placeholder="AB123CD" style="text-transform:uppercase"/></div>
+        <div class="input-group"><div class="input-label">Tipo</div><input class="input-field" id="nm-tipo" placeholder="Furgone, Camion..."/></div>
+        <button class="btn btn-p" onclick="addMezzo()">Aggiungi mezzo</button>
+      </div>
+      <div class="divider"></div>
+      <div style="margin-bottom:32px">
+        <div class="section-title" style="font-size:16px">&#127959; Nuovo Cantiere</div>
+        <div class="input-group"><div class="input-label">Nome</div><input class="input-field" id="nc-nome" placeholder="Via Roma 12"/></div>
+        <button class="btn btn-p" onclick="addCantiere()">Aggiungi cantiere</button>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-dashboard" onclick="showScreen('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Home</button>
+    <button class="nav-btn" id="nav-scan" onclick="showScreen('scan')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><path d="M14 16h7M14 19h7"/></svg>Scansiona</button>
+    <button class="nav-btn" id="nav-mezzi" onclick="showScreen('mezzi')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 3h15l5 7v5H1V3z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>Mezzi</button>
+    <button class="nav-btn" id="nav-presenze" onclick="showScreen('presenze')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>Presenze</button>
+    <button class="nav-btn" id="nav-admin" onclick="showScreen('admin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Admin</button>
+  </div>
+</div>
+
+<div class="cam-modal" id="cam-modal">
+  <video id="cam-video" autoplay playsinline muted></video>
+  <canvas id="cam-canvas"></canvas>
+  <div class="cam-ov">
+    <div class="cam-frame"><div class="sl"></div><div class="cc tl"></div><div class="cc tr"></div><div class="cc bl"></div><div class="cc br"></div></div>
+    <div class="cam-hint">Punta sul QR code</div>
+  </div>
+  <button class="cam-close" onclick="closeCam()">&#10005;</button>
+</div>
+
+<div class="modal-overlay" id="qr-modal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="qr-title">QR Code</div>
+    <div class="msub" id="qr-sub"></div>
+    <div class="qr-wrap"><div id="qr-display"></div></div>
+    <button class="btn btn-p" onclick="printQR()">&#128424; Stampa</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-g" onclick="closeM('qr-modal')">Chiudi</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="qrgen-modal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Genera QR Code</div>
+    <div class="msub">Crea badge, QR mezzi e cantieri</div>
+    <div class="input-group"><div class="input-label">Tipo</div>
+      <select class="input-field" id="qg-type" onchange="updQG()">
+        <option value="operaio">Operaio (badge)</option>
+        <option value="mezzo">Mezzo</option>
+        <option value="cantiere">Cantiere (entrata)</option>
+      </select>
+    </div>
+    <div class="input-group"><div class="input-label">Seleziona</div><select class="input-field" id="qg-sel"></select></div>
+    <div style="height:8px"></div>
+    <button class="btn btn-p" onclick="genQR()">&#9638; Genera</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-g" onclick="closeM('qrgen-modal')">Annulla</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="manual-modal">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Inserimento Manuale</div>
+    <div class="msub">Registra senza QR code</div>
+    <div class="input-group"><div class="input-label">Persona</div><select class="input-field" id="man-user"></select></div>
+    <div class="input-group"><div class="input-label" id="man-lbl">Cantiere</div><select class="input-field" id="man-target"></select></div>
+    <div style="height:8px"></div>
+    <button class="btn btn-p" onclick="submitManual()">&#10003; Registra</button>
+    <div style="height:8px"></div>
+    <button class="btn btn-g" onclick="closeM('manual-modal')">Annulla</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="ti" id="t-ic"></div>
+  <div><div class="toast-title" id="t-title"></div><div class="toast-desc" id="t-desc"></div></div>
+</div>
+
+<script>
+const RL_LABELS={admin:'Admin',capo:'Capo',operaio:'Operaio',autista:'Autista'};
+const RL_CLASS={admin:'rc-admin',capo:'rc-capo',operaio:'rc-operaio',autista:'rc-autista'};
+
+let db=JSON.parse(localStorage.getItem('cp4')||'null')||{
+  users:[
+    {id:'u1',username:'admin',password:'admin123',nome:'Amministratore',ruoli:['admin']},
+    {id:'u2',username:'capocantiere',password:'capo123',nome:'Luca Esposito',ruoli:['capo']},
+    {id:'u3',username:'mario.rossi',password:'op123',nome:'Mario Rossi',ruoli:['operaio']},
+    {id:'u4',username:'giuseppe.ricci',password:'auto123',nome:'Giuseppe Ricci',ruoli:['operaio','autista']},
+    {id:'u5',username:'luigi.ferrari',password:'op123',nome:'Luigi Ferrari',ruoli:['operaio','autista']},
+  ],
+  mezzi:[
+    {id:'mz1',targa:'AB123CD',tipo:'Furgone',driver:null,since:null},
+    {id:'mz2',targa:'EF456GH',tipo:'Camion',driver:null,since:null},
+    {id:'mz3',targa:'IL789MN',tipo:'Auto aziendale',driver:'u4',since:'08:15'},
+  ],
+  cantieri:[
+    {id:'ct1',nome:'Via Roma 12'},
+    {id:'ct2',nome:'Via Milano 7'},
+    {id:'ct3',nome:'Corso Italia 45'},
+  ],
+  presenze:[],
+  usoMezzi:[],
+};
+const save=()=>localStorage.setItem('cp4',JSON.stringify(db));
+const can=(user,perm)=>{
+  const r=user.ruoli||[];
+  if(perm==='viewAll') return r.includes('admin')||r.includes('capo');
+  if(perm==='viewMezzi') return r.some(x=>['admin','capo','autista'].includes(x));
+  if(perm==='viewPresenze') return r.some(x=>['admin','capo'].includes(x));
+  if(perm==='viewAdmin') return r.includes('admin');
+  if(perm==='isWorker') return r.some(x=>['operaio','autista'].includes(x))&&!r.includes('admin')&&!r.includes('capo');
+  if(perm==='isAutista') return r.includes('autista');
+  return false;
+};
+const navVisible=(user)=>{
+  const tabs=['dashboard','scan'];
+  if(can(user,'viewMezzi')) tabs.push('mezzi');
+  if(can(user,'viewPresenze')) tabs.push('presenze');
+  if(can(user,'viewAdmin')) tabs.push('admin');
+  return tabs;
+};
+let CU=JSON.parse(sessionStorage.getItem('cp4_u')||'null');
+let scanMode='presenza',ctFiltro='all',camStream=null,newUserRoles=[];
+const T=()=>new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+const D=()=>new Date().toISOString().split('T')[0];
+const FD=d=>new Date(d).toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'});
+const UID=()=>'id'+Date.now()+Math.random().toString(36).slice(2,5);
+['li-pass','li-user'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();}));
+function doLogin(){
+  const u=document.getElementById('li-user').value.trim().toLowerCase();
+  const p=document.getElementById('li-pass').value;
+  const user=db.users.find(x=>x.username===u&&x.password===p);
+  if(!user){document.getElementById('li-err').style.display='block';document.getElementById('li-pass').value='';return;}
+  document.getElementById('li-err').style.display='none';
+  CU=user;sessionStorage.setItem('cp4_u',JSON.stringify(user));startApp();
+}
+function doLogout(){
+  sessionStorage.removeItem('cp4_u');CU=null;
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('li-user').value='';document.getElementById('li-pass').value='';
+}
+function startApp(){
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('main-app').style.display='flex';
+  document.getElementById('hdr-av').textContent=CU.nome[0];
+  document.getElementById('hdr-name').textContent=CU.nome.split(' ')[0];
+  document.getElementById('hdr-roles').innerHTML=(CU.ruoli||[]).map(r=>`<span class="role-chip ${RL_CLASS[r]}">${RL_LABELS[r]}</span>`).join('');
+  const tabs=navVisible(CU);
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('hidden',!tabs.includes(b.id.replace('nav-',''))));
+  const isOp=(CU.ruoli||[]).includes('operaio');
+  const isAut=(CU.ruoli||[]).includes('autista');
+  document.getElementById('mode-presenza').style.display=isOp||can(CU,'viewAll')?'':'none';
+  document.getElementById('mode-mezzo').style.display=isAut||can(CU,'viewAll')?'':'none';
+  if(isAut&&!isOp)selMode('mezzo');
+  showScreen('dashboard');
+}
+function showScreen(name){
+  const tabs=navVisible(CU);
+  if(!tabs.includes(name))return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);if(nb)nb.classList.add('active');
+  if(name==='dashboard')renderDash();
+  if(name==='mezzi')renderMezzi();
+  if(name==='presenze')renderPresenze();
+  if(name==='admin'){renderRep();renderUsers();}
+}
+function renderDash(){
+  document.getElementById('greet-name').textContent=CU.nome.split(' ')[0];
+  document.getElementById('date-line').textContent=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const isManager=can(CU,'viewAll'),isWorker=can(CU,'isWorker');
+  document.getElementById('v-admin').style.display=isManager?'':'none';
+  document.getElementById('v-worker').style.display=isWorker?'':'none';
+  if(isManager)adminDash();
+  if(isWorker)workerDash();
+}
+function adminDash(){
+  const today=D(),pOggi=db.presenze.filter(p=>p.data===today);
+  const presIds=[...new Set(pOggi.map(p=>p.uid))];
+  const nonAdmin=db.users.filter(u=>!(u.ruoli||[]).every(r=>r==='admin'));
+  document.getElementById('s-presenti').textContent=presIds.length;
+  document.getElementById('s-tot').textContent=nonAdmin.length;
+  document.getElementById('s-mezzi').textContent=db.mezzi.filter(m=>m.driver).length;
+  document.getElementById('s-cant').textContent=db.cantieri.length;
+  let min=0;pOggi.forEach(p=>{if(p.in&&p.out){const[eh,em]=p.in.split(':').map(Number);const[uh,um]=p.out.split(':').map(Number);min+=(uh*60+um)-(eh*60+em);}});
+  document.getElementById('s-ore').textContent=Math.round(min/60);
+  const acts=[];
+  db.presenze.slice(-6).reverse().forEach(p=>{
+    const u=db.users.find(x=>x.id===p.uid),ct=db.cantieri.find(c=>c.id===p.cid);
+    if(!u||!ct)return;
+    acts.push({icon:p.out?'🚪':'✅',cls:p.out?'ai-o':'ai-g',name:u.nome,desc:(p.out?'Uscita da ':'Entrata a ')+ct.nome,time:p.out||p.in});
+  });
+  db.usoMezzi.slice(-4).reverse().forEach(u=>{
+    const op=db.users.find(x=>x.id===u.uid),mz=db.mezzi.find(m=>m.id===u.mid);
+    if(!op||!mz)return;
+    acts.push({icon:u.out?'🔑':'🚗',cls:'ai-b',name:op.nome,desc:(u.out?'Restituito ':'Preso ')+mz.targa,time:u.out||u.in});
+  });
+  document.getElementById('act-count').textContent=acts.length;
+  const el=document.getElementById('act-list');
+  el.innerHTML=acts.length?acts.slice(0,8).map(a=>`<div class="act-item"><div class="act-icon ${a.cls}">${a.icon}</div><div class="act-info"><div class="act-name">${a.name}</div><div class="act-desc">${a.desc}</div></div><div class="act-time">${a.time||''}</div></div>`).join(''):'<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nessuna attività ancora.</div></div>';
+}
+function workerDash(){
+  const today=D();
+  document.getElementById('ci-clock').textContent=T();
+  const ctSel=document.getElementById('ci-ct-sel');
+  ctSel.innerHTML=db.cantieri.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+  const mine=db.presenze.filter(p=>p.uid===CU.id&&p.data===today);
+  const open=mine.find(p=>!p.out);
+  const prBtn=document.getElementById('ci-pr-btn');
+  if(open){
+    document.getElementById('ci-pr-status').textContent='✅ Sei in cantiere: '+(db.cantieri.find(c=>c.id===open.cid)?.nome||'');
+    prBtn.textContent='■ Check-out uscita';prBtn.style.background='var(--red)';
+  } else {
+    document.getElementById('ci-pr-status').textContent='Non registrato oggi';
+    prBtn.textContent='▶ Check-in entrata';prBtn.style.background='var(--orange)';
+  }
+  const mezzoBox=document.getElementById('ci-mezzo-box');
+  if(can(CU,'isAutista')){
+    mezzoBox.style.display='';
+    const myMezzo=db.mezzi.find(m=>m.driver===CU.id);
+    const free=db.mezzi.filter(m=>!m.driver);
+    let mhtml='';
+    if(myMezzo){
+      mhtml=`<div class="mezzo-card"><div class="plate">${myMezzo.targa}</div><div class="mezzo-info"><div class="mezzo-name">${myMezzo.tipo}</div><div class="mezzo-driver">In uso da ${myMezzo.since}</div></div><button class="btn btn-s" style="width:auto;padding:8px 14px;font-size:12px" onclick="regMezzo('${CU.id}','${myMezzo.id}');workerDash()">Restituisci</button></div>`;
+    } else if(free.length){
+      mhtml='<div style="color:var(--muted);font-size:13px;margin-bottom:8px">Scegli un mezzo disponibile:</div>';
+      mhtml+=free.map(m=>`<div class="mezzo-card"><div class="plate">${m.targa}</div><div class="mezzo-info"><div class="mezzo-name">${m.tipo}</div><div class="mezzo-driver">Libero</div></div><button class="btn btn-p" style="width:auto;padding:8px 14px;font-size:12px" onclick="regMezzo('${CU.id}','${m.id}');workerDash()">Prendi</button></div>`).join('');
+    } else {
+      mhtml='<div class="empty"><div class="empty-icon">🚗</div><div class="empty-text">Nessun mezzo disponibile.</div></div>';
+    }
+    document.getElementById('ci-mezzo-content').innerHTML=mhtml;
+  } else {
+    mezzoBox.style.display='none';
+  }
+  const list=document.getElementById('ci-pr-list');
+  list.innerHTML=mine.length?mine.map(p=>{const ct=db.cantieri.find(c=>c.id===p.cid);return`<div class="pr-row"><div class="av">${CU.nome[0]}</div><div class="pr-info"><div class="pr-name">${ct?.nome||'N/D'}</div><div class="pr-detail">${p.out?'Completata':'In corso'}</div></div><div class="pr-times"><div class="t-in">▶ ${p.in}</div><div class="t-out">${p.out?'■ '+p.out:'—'}</div></div></div>`;}).join(''):'<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Nessun check-in oggi.</div></div>';
+}
+function workerCheckIn(){const cid=document.getElementById('ci-ct-sel').value;regPresenza(CU.id,cid);workerDash();}
+function regPresenza(uid,cid){
+  const today=D(),time=T();
+  const u=db.users.find(x=>x.id===uid),ct=db.cantieri.find(c=>c.id===cid);
+  const ex=db.presenze.find(p=>p.uid===uid&&p.cid===cid&&p.data===today&&!p.out);
+  if(ex){ex.out=time;toast('info','Uscita registrata',`${u.nome} — ${ct.nome}`);}
+  else{db.presenze.push({id:UID(),uid,cid,data:today,in:time,out:null});toast('success','Entrata registrata!',`${u.nome} — ${ct.nome}`);}
+  save();
+}
+function regMezzo(uid,mid){
+  const today=D(),time=T();
+  const u=db.users.find(x=>x.id===uid),mz=db.mezzi.find(m=>m.id===mid);
+  if(mz.driver===uid){
+    mz.driver=null;mz.since=null;
+    const uso=db.usoMezzi.find(x=>x.uid===uid&&x.mid===mid&&x.data===today&&!x.out);
+    if(uso)uso.out=time;
+    toast('info','Mezzo restituito',`${u.nome} → ${mz.targa}`);
+  } else if(!mz.driver){
+    mz.driver=uid;mz.since=time;
+    db.usoMezzi.push({id:UID(),uid,mid,data:today,in:time,out:null});
+    toast('success','Mezzo assegnato!',`${u.nome} → ${mz.targa}`);
+  } else {
+    const other=db.users.find(x=>x.id===mz.driver);
+    toast('error','Mezzo già in uso',`${mz.targa} usato da ${other?.nome}`);
+  }
+  save();renderDash();
+}
+function selMode(m){
+  scanMode=m;
+  document.getElementById('mode-presenza').classList.toggle('sel',m==='presenza');
+  document.getElementById('mode-mezzo').classList.toggle('sel',m==='mezzo');
+}
+async function openCam(){
+  document.getElementById('cam-modal').classList.add('open');
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.getElementById('cam-video');v.srcObject=camStream;v.play();}
+  catch(e){closeCam();toast('error','Fotocamera non disponibile','Usa inserimento manuale');}
+}
+function closeCam(){document.getElementById('cam-modal').classList.remove('open');if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}}
+function showManual(){
+  const us=document.getElementById('man-user');
+  const isManager=can(CU,'viewAll');
+  if(!isManager){us.innerHTML=`<option value="${CU.id}">${CU.nome}</option>`;us.disabled=true;}
+  else{us.disabled=false;us.innerHTML=db.users.filter(u=>!(u.ruoli||[]).every(r=>r==='admin')).map(u=>`<option value="${u.id}">${u.nome} (${(u.ruoli||[]).map(r=>RL_LABELS[r]).join('+')})</option>`).join('');}
+  const ts=document.getElementById('man-target'),lb=document.getElementById('man-lbl');
+  if(scanMode==='presenza'){lb.textContent='Cantiere';ts.innerHTML=db.cantieri.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');}
+  else{lb.textContent='Mezzo';ts.innerHTML=db.mezzi.map(m=>`<option value="${m.id}">${m.targa} — ${m.tipo}${m.driver?' 🔴':''}</option>`).join('');}
+  openM('manual-modal');
+}
+function submitManual(){
+  const uid=document.getElementById('man-user').value,tid=document.getElementById('man-target').value;
+  if(scanMode==='presenza')regPresenza(uid,tid);else regMezzo(uid,tid);
+  closeM('manual-modal');
+}
+function renderMezzi(){
+  const list=document.getElementById('mezzi-list');
+  if(!db.mezzi.length){list.innerHTML='<div class="empty"><div class="empty-icon">🚗</div><div class="empty-text">Nessun mezzo.</div></div>';return;}
+  const isManager=can(CU,'viewAll');
+  list.innerHTML=db.mezzi.map(m=>{
+    const drv=m.driver?db.users.find(u=>u.id===m.driver):null;
+    let btn='';
+    const canPick=!m.driver&&(isManager||can(CU,'isAutista'));
+    const canRet=m.driver&&(isManager||m.driver===CU.id);
+    if(canPick)btn=`<button class="btn btn-p" style="width:auto;padding:8px 14px;font-size:12px" onclick="regMezzo('${CU.id}','${m.id}');renderMezzi()">Prendi</button>`;
+    if(canRet)btn=`<button class="btn btn-s" style="width:auto;padding:8px 14px;font-size:12px" onclick="regMezzo('${m.driver}','${m.id}');renderMezzi()">Restituisci</button>`;
+    return`<div class="mezzo-card"><div class="plate">${m.targa}</div><div class="mezzo-info"><div class="mezzo-name">${m.tipo}</div><div class="mezzo-driver">${drv?'👤 '+drv.nome+' ('+m.since+')':'Libero'}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="badge ${drv?'bo':'bg'}"><span class="bdot"></span>${drv?'In uso':'Libero'}</span>${btn}</div></div>`;
+  }).join('');
+}
+function renderPresenze(){
+  const all=[{id:'all',nome:'Tutti'}].concat(db.cantieri);
+  document.getElementById('ct-bar').innerHTML=all.map(c=>`<div class="ct-pill ${ctFiltro===c.id?'active':''}" onclick="ctFil('${c.id}')">${c.nome}</div>`).join('');
+  const today=D();
+  let p=db.presenze.filter(x=>x.data===today);
+  if(ctFiltro!=='all')p=p.filter(x=>x.cid===ctFiltro);
+  const list=document.getElementById('presenze-list');
+  if(!p.length){list.innerHTML='<div class="empty"><div class="empty-icon">👷</div><div class="empty-text">Nessuna presenza oggi.</div></div>';return;}
+  list.innerHTML=p.map(x=>{
+    const u=db.users.find(y=>y.id===x.uid),ct=db.cantieri.find(c=>c.id===x.cid);if(!u)return'';
+    const ini=u.nome.split(' ').map(y=>y[0]).join('').slice(0,2);
+    const roles=(u.ruoli||[]).map(r=>RL_LABELS[r]).join('+');
+    return`<div class="pr-row"><div class="av">${ini}</div><div class="pr-info"><div class="pr-name">${u.nome}</div><div class="pr-detail">${roles} · ${ct?.nome||'N/D'}</div></div><div class="pr-times"><div class="t-in">▶ ${x.in}</div><div class="t-out">${x.out?'■ '+x.out:'In cantiere'}</div></div></div>`;
+  }).join('');
+}
+function ctFil(id){ctFiltro=id;renderPresenze();}
+function renderRep(){
+  const list=document.getElementById('rep-list');
+  const dates=[...new Set(db.presenze.map(p=>p.data))].sort().reverse().slice(0,7);
+  if(!dates.length){list.innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Nessun dato ancora.</div></div>';return;}
+  const nonAdmin=db.users.filter(u=>!(u.ruoli||[]).every(r=>r==='admin'));
+  list.innerHTML=dates.map(d=>{
+    const pres=db.presenze.filter(p=>p.data===d);
+    const uIds=[...new Set(pres.map(p=>p.uid))];
+    const cts=[...new Set(pres.map(p=>p.cid))].map(id=>db.cantieri.find(c=>c.id===id)?.nome).filter(Boolean);
+    let ore=0;pres.forEach(p=>{if(p.in&&p.out){const[eh,em]=p.in.split(':').map(Number);const[uh,um]=p.out.split(':').map(Number);ore+=(uh*60+um)-(eh*60+em);}});
+    const pct=Math.round((uIds.length/Math.max(nonAdmin.length,1))*100);
+    return`<div class="rep-card"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="rep-date">${FD(d)}</div><div style="font-size:12px;color:var(--muted)">${cts.join(', ')||'—'}</div></div><span class="badge ${pct>=80?'bg':pct>=50?'by':'br'}">${pct}%</span></div><div class="rep-stats"><div><div class="rep-sv">${uIds.length}</div><div class="rep-sl">Operai</div></div><div><div class="rep-sv">${pres.length}</div><div class="rep-sl">Check-in</div></div><div><div class="rep-sv">${Math.round(ore/60)}</div><div class="rep-sl">Ore</div></div></div><div class="pbar"><div class="pfill" style="width:${pct}%"></div></div></div>`;
+  }).join('');
+}
+function renderUsers(){
+  document.getElementById('users-list').innerHTML=db.users.map(u=>{
+    const roles=(u.ruoli||[]).map(r=>`<span class="role-chip ${RL_CLASS[r]}">${RL_LABELS[r]}</span>`).join('');
+    return`<div class="mezzo-card" style="margin-bottom:8px"><div class="av" style="width:36px;height:36px;font-size:13px">${u.nome[0]}</div><div class="mezzo-info"><div class="mezzo-name">${u.nome}</div><div class="mezzo-driver">@${u.username}</div></div><div class="roles-bar">${roles}</div></div>`;
+  }).join('');
+}
+function toggleRole(r){
+  const idx=newUserRoles.indexOf(r);
+  if(idx>=0)newUserRoles.splice(idx,1);else newUserRoles.push(r);
+  ['operaio','autista','capo','admin'].forEach(x=>{
+    const el=document.getElementById('rt-'+x);
+    el.className='role-toggle'+(newUserRoles.includes(x)?' on-'+x:'');
+  });
+}
+function addUser(){
+  const un=document.getElementById('nu-user').value.trim().toLowerCase();
+  const nome=document.getElementById('nu-nome').value.trim();
+  const pass=document.getElementById('nu-pass').value;
+  if(!un||!nome||!pass){toast('error','Compila tutti i campi','');return;}
+  if(!newUserRoles.length){toast('error','Seleziona almeno un ruolo','');return;}
+  if(db.users.find(u=>u.username===un)){toast('error','Username già esistente','');return;}
+  db.users.push({id:UID(),username:un,password:pass,nome,ruoli:[...newUserRoles]});save();
+  ['nu-user','nu-nome','nu-pass'].forEach(id=>document.getElementById(id).value='');
+  newUserRoles=[];
+  ['operaio','autista','capo','admin'].forEach(x=>document.getElementById('rt-'+x).className='role-toggle');
+  toast('success','Utente aggiunto!',nome);renderUsers();
+}
+function addMezzo(){
+  const t=document.getElementById('nm-targa').value.trim().toUpperCase(),tp=document.getElementById('nm-tipo').value.trim();
+  if(!t||!tp){toast('error','Compila tutti i campi','');return;}
+  db.mezzi.push({id:UID(),targa:t,tipo:tp,driver:null,since:null});save();
+  document.getElementById('nm-targa').value='';document.getElementById('nm-tipo').value='';
+  toast('success','Mezzo aggiunto!',t+' · '+tp);
+}
+function addCantiere(){
+  const n=document.getElementById('nc-nome').value.trim();
+  if(!n){toast('error','Inserisci il nome','');return;}
+  db.cantieri.push({id:UID(),nome:n});save();
+  document.getElementById('nc-nome').value='';
+  toast('success','Cantiere aggiunto!',n);
+}
+function showQRGen(){updQG();openM('qrgen-modal');}
+function updQG(){
+  const tp=document.getElementById('qg-type').value,sel=document.getElementById('qg-sel');
+  if(tp==='operaio')sel.innerHTML=db.users.filter(u=>!(u.ruoli||[]).every(r=>r==='admin')).map(u=>`<option value="${u.id}">${u.nome}</option>`).join('');
+  else if(tp==='mezzo')sel.innerHTML=db.mezzi.map(m=>`<option value="${m.id}">${m.targa} - ${m.tipo}</option>`).join('');
+  else sel.innerHTML=db.cantieri.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('');
+}
+function genQR(){
+  const tp=document.getElementById('qg-type').value,id=document.getElementById('qg-sel').value;
+  let label='',data='';
+  if(tp==='operaio'){const u=db.users.find(x=>x.id===id);label='Badge: '+u.nome;data='OPERAIO:'+id;}
+  else if(tp==='mezzo'){const m=db.mezzi.find(x=>x.id===id);label='Mezzo: '+m.targa;data='MEZZO:'+id;}
+  else{const c=db.cantieri.find(x=>x.id===id);label='Cantiere: '+c.nome;data='CANTIERE:'+id;}
+  closeM('qrgen-modal');
+  document.getElementById('qr-title').textContent=label;
+  document.getElementById('qr-sub').textContent=data;
+  const disp=document.getElementById('qr-display');disp.innerHTML='';
+  new QRCode(disp,{text:data,width:220,height:220,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.H});
+  openM('qr-modal');
+}
+function printQR(){
+  const title=document.getElementById('qr-title').textContent,sub=document.getElementById('qr-sub').textContent;
+  const canvas=document.getElementById('qr-display').querySelector('canvas');if(!canvas)return;
+  const w=window.open('');
+  w.document.write(`<html><body style="text-align:center;font-family:sans-serif;padding:40px"><h2>${title}</h2><p style="color:#666">${sub}</p><img src="${canvas.toDataURL()}" style="width:250px;height:250px"><script>window.onload=()=>{window.print();window.close()}<\/script></body></html>`);
+  w.document.close();
+}
+function exportCSV(){
+  let csv='Data,Nome,Ruoli,Cantiere,Entrata,Uscita,Ore\n';
+  db.presenze.forEach(p=>{
+    const u=db.users.find(x=>x.id===p.uid),ct=db.cantieri.find(c=>c.id===p.cid);
+    let ore='';if(p.in&&p.out){const[eh,em]=p.in.split(':').map(Number);const[uh,um]=p.out.split(':').map(Number);ore=(((uh*60+um)-(eh*60+em))/60).toFixed(1);}
+    const roles=(u?.ruoli||[]).map(r=>RL_LABELS[r]).join('+');
+    csv+=`${p.data},${u?.nome||''},${roles},${ct?.nome||''},${p.in||''},${p.out||''},${ore}\n`;
+  });
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`presenze_${D()}.csv`;a.click();
+  toast('success','CSV esportato!','File scaricato');
+}
+const openM=id=>document.getElementById(id).classList.add('open');
+const closeM=id=>document.getElementById(id).classList.remove('open');
+document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
+let tT;
+function toast(type,title,desc){
+  const el=document.getElementById('toast'),ic=document.getElementById('t-ic');
+  document.getElementById('t-title').textContent=title;
+  document.getElementById('t-desc').textContent=desc;
+  ic.className='ti '+(type==='success'?'ti-ok':type==='error'?'ti-err':'ti-inf');
+  ic.textContent=type==='success'?'✅':type==='error'?'❌':'ℹ️';
+  el.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('show'),3000);
+}
+if(CU)startApp();
+setInterval(()=>{if(CU&&can(CU,'isWorker')){const el=document.getElementById('ci-clock');if(el&&el.offsetParent!==null)el.textContent=T();}},30000);
+</script>
+</body>
+</html>
